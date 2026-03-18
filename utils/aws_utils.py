@@ -12,21 +12,80 @@ from botocore.exceptions import ClientError, NoCredentialsError
 class AWSManager:
     """Manages AWS operations and service interactions"""
     
+    # Common AWS regions for the interactive selector
+    AVAILABLE_REGIONS = [
+        ("us-east-1", "US East (N. Virginia)"),
+        ("us-east-2", "US East (Ohio)"),
+        ("us-west-1", "US West (N. California)"),
+        ("us-west-2", "US West (Oregon)"),
+        ("eu-west-1", "EU (Ireland)"),
+        ("eu-west-2", "EU (London)"),
+        ("eu-central-1", "EU (Frankfurt)"),
+        ("ap-southeast-1", "Asia Pacific (Singapore)"),
+        ("ap-southeast-2", "Asia Pacific (Sydney)"),
+        ("ap-northeast-1", "Asia Pacific (Tokyo)"),
+        ("il-central-1", "Israel (Tel Aviv)"),
+    ]
+    
     def __init__(self):
         self.session = None
         self.current_region = None
         self.account_id = None
         self._validate_aws_credentials()
         
+    def _prompt_for_region(self):
+        """Prompt the user to select an AWS region interactively"""
+        print("\n🌍 No AWS region configured. Please select a region:\n")
+        
+        regions = AWSManager.AVAILABLE_REGIONS
+        for idx, (code, name) in enumerate(regions, start=1):
+            print(f"  [{idx:2d}] {code:<20s} {name}")
+        
+        print(f"\n  Or type a region code directly (e.g., us-east-1)")
+        
+        while True:
+            try:
+                choice = input(f"\nSelect region (1-{len(regions)}) or region code: ").strip()
+                
+                # Check if it's a number (menu selection)
+                if choice.isdigit():
+                    idx = int(choice)
+                    if 1 <= idx <= len(regions):
+                        selected_region = regions[idx - 1][0]
+                        print(f"[INFO] Selected region: {selected_region} ({regions[idx - 1][1]})")
+                        return selected_region
+                    else:
+                        print(f"[ERROR] Please enter a number between 1 and {len(regions)}")
+                        continue
+                
+                # Check if it's a valid region code format (e.g., us-east-1)
+                if '-' in choice and len(choice) >= 9:
+                    print(f"[INFO] Using region: {choice}")
+                    return choice
+                    
+                print("[ERROR] Invalid input. Enter a number or a region code like 'us-east-1'")
+                
+            except KeyboardInterrupt:
+                print("\n[INFO] Region selection cancelled")
+                raise Exception("Region selection cancelled by user")
+        
     def _validate_aws_credentials(self):
         """Validate AWS credentials and get session info"""
         try:
+            # First, try creating a session with whatever is configured
             self.session = boto3.Session()
+            region = self.session.region_name
+            
+            # If no region is configured, prompt the user to select one
+            if not region:
+                region = self._prompt_for_region()
+                self.session = boto3.Session(region_name=region)
+            
             sts_client = self.session.client('sts')
             identity = sts_client.get_caller_identity()
             
             self.account_id = identity['Account']
-            self.current_region = self.session.region_name or 'us-east-1'
+            self.current_region = region
             
             print(f"[INFO] AWS Session initialized")
             print(f"[INFO] Account ID: {self.account_id}")

@@ -58,6 +58,39 @@ This lab demonstrates a realistic attack progression exploiting common AWS misco
 - 🔴 **Security Groups** allow unrestricted application access
 - 🔴 **Metadata Service** accessible from compromised application
 
+## 🔐 Upload Token Protection
+
+Since LambdaLabs is deployed as a shared demo environment, web shell uploads are protected by a **per-deployment token mechanism**:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  TOKEN LIFECYCLE                                            │
+│                                                             │
+│  1. Deploy (Option 1)                                       │
+│     → Generates 256-bit random token                        │
+│     → Stores in AWS SSM Parameter Store (SecureString)      │
+│     → Injects into Nginx proxy on EC2 via UserData          │
+│                                                             │
+│  2. Upload (Option 4)                                       │
+│     → Toolkit fetches token from SSM (deployer creds only)  │
+│     → Sends X-Upload-Token header with curl request         │
+│     → Nginx validates token → forwards to Struts2           │
+│                                                             │
+│  3. Unauthorized Upload Attempt                             │
+│     → No token or wrong token → Nginx returns 403 Forbidden │
+│                                                             │
+│  4. Cleanup (Option 10)                                     │
+│     → Token deleted from SSM Parameter Store                │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Security Properties:**
+- 🟢 **Per-deployment**: Fresh token generated for each CloudFormation stack
+- 🟢 **Deployer-only access**: Stored as SSM SecureString — requires deployer's AWS credentials
+- 🟢 **Not exposed in logs**: CloudFormation `NoEcho` parameter, KMS encryption
+- 🟢 **Portal UI accessible**: Only POST (upload) requests require the token
+- 🟢 **256-bit entropy**: Computationally infeasible to brute force
+
 ## 🚀 Quick Start
 
 ### ✅ Prerequisites Checklist
@@ -97,16 +130,14 @@ This lab demonstrates a realistic attack progression exploiting common AWS misco
 python3 lambdalabs.py
 ```
 
-**Recommended first-time flow:**
+**Simplified 4-step flow (recommended):**
 
-1. **[1] Deploy Infrastructure** → Creates vulnerable AWS environment
-2. **[2] Build Lambda Packages** → Prepares attack tools  
-3. **[3] Populate S3 Data** → Adds synthetic target data
-4. **[4] Upload Web Shell** → Deploys JSP backdoor
-5. **[6] Extract Credentials** → Harvests EC2 IAM credentials
-6. **[7] Verify Identity** → Confirms credential validity
-7. **[8] Lambda Escalation** → Privilege escalation attack
-8. **[9] S3 Exploitation** → Data exfiltration demo
+1. **[1] Deploy & Prepare** → Deploys infrastructure + builds Lambda packages + populates S3 data
+2. **[2] Execute Attack Chain** → Uploads web shell + steals credentials + extracts IAM creds + verifies identity
+3. **[3] Escalate & Exfiltrate** → Lambda privilege escalation + S3 data exfiltration
+4. **[4] Cleanup** → Removes all AWS resources and local files
+
+> 💡 **Advanced users**: Individual steps are available as options 11-19 for granular control.
 9. **[10] Cleanup** → Removes all AWS resources
 
 > 💡 **Pro Tip**: Each menu option includes built-in guidance and confirmations. The toolkit will automatically detect your IP address and configure security groups.

@@ -37,3 +37,12 @@ resource_tagging:
   enable_comprehensive_tags: true
   project_identifier: "lambdalabs"
   auto_cleanup_tag: true
+
+# Upload Token Protection
+upload_token:
+  enabled: true
+  token_bytes: 32                    # 64-char hex = 256 bits of entropy
+  ssm_parameter_prefix: "/lambdalabs"
+  header_name: "X-Upload-Token"
+  protect_methods:
+    - "POST"                         # Only POST requests require token

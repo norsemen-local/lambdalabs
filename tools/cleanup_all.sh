@@ -35,16 +35,22 @@ aws cloudformation delete-stack --stack-name LambdaTestingToolkit-S3Demo 2>/dev/
 echo "Deleting EC2 KeyPair: dev-team-key-pair..."
 aws ec2 delete-key-pair --key-name dev-team-key-pair 2>/dev/null || true
 
-# 3. Delete IAM UserToGroupAddition (handled by removing user from group)
-echo "Removing users from groups..."
+# 3. Delete Developer Role (replaces IAM User to avoid SCP iam:CreateUser restrictions)
+echo "Deleting IAM Role: DevTeam-Developer-Role..."
+# Try with project prefix naming convention
+for PREFIX in "lambda-testing-toolkit" "lambdalabs"; do
+    ROLE_NAME="${PREFIX}-DevTeam-Developer-Role"
+    # Must delete inline policies before deleting the role
+    for POLICY in $(aws iam list-role-policies --role-name "$ROLE_NAME" --query "PolicyNames[]" --output text 2>/dev/null); do
+        aws iam delete-role-policy --role-name "$ROLE_NAME" --policy-name "$POLICY" 2>/dev/null || true
+    done
+    aws iam delete-role --role-name "$ROLE_NAME" 2>/dev/null || true
+done
+
+# 4. Legacy cleanup: Remove old IAM User/Group if they exist from previous deployments
+echo "Cleaning up legacy IAM User/Group (if present)..."
 aws iam remove-user-from-group --user-name DevTeamDeveloper --group-name DevTeamIAMGroup 2>/dev/null || true
-
-# 4. Delete IAM User
-echo "Deleting IAM User: DevTeamDeveloper..."
 aws iam delete-user --user-name DevTeamDeveloper 2>/dev/null || true
-
-# 5. Delete IAM Group  
-echo "Deleting IAM Group: DevTeamIAMGroup..."
 aws iam delete-group --group-name DevTeamIAMGroup 2>/dev/null || true
 
 # 6. Delete IAM Role policies first, then roles
@@ -78,5 +84,12 @@ if [ ! -z "$INSTANCE_IDS" ]; then
     echo "Waiting for instances to terminate..."
     aws ec2 wait instance-terminated --instance-ids $INSTANCE_IDS 2>/dev/null || true
 fi
+
+# 10. Delete SSM Parameters (upload tokens)
+echo "Deleting SSM upload token parameters..."
+for PARAM in $(aws ssm describe-parameters --parameter-filters "Key=Name,Option=BeginsWith,Values=/lambdalabs/" --query "Parameters[].Name" --output text 2>/dev/null); do
+    echo "  Deleting SSM parameter: $PARAM"
+    aws ssm delete-parameter --name "$PARAM" 2>/dev/null || true
+done
 
 echo "Cleanup complete!"

@@ -117,7 +117,8 @@ class PreflightChecker:
             'iam': ['ListRoles', 'CreateRole', 'PassRole'],
             'ec2': ['DescribeInstances', 'RunInstances', 'CreateSecurityGroup'],
             'lambda': ['CreateFunction', 'InvokeFunction'],
-            's3': ['ListAllMyBuckets', 'CreateBucket']
+            's3': ['ListAllMyBuckets', 'CreateBucket'],
+            'ssm': ['PutParameter', 'GetParameter', 'DeleteParameter']
         }
         
         permission_issues = []
@@ -140,6 +141,9 @@ class PreflightChecker:
                     client.list_functions(MaxItems=1)
                 elif service == 's3':
                     client.list_buckets()
+                elif service == 'ssm':
+                    # Test SSM access — required for upload token mechanism
+                    client.describe_parameters(MaxResults=1)
                     
             except Exception as e:
                 permission_issues.append(f"{service}: {e}")

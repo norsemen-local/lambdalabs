@@ -327,8 +327,10 @@ def lambda_handler(event, context):
                     s3.put_object(
                         Bucket=bucket_name,
                         Key=file_name,
-                        Body=content.encode('utf-8') if isinstance(content, str) else content,
-                        ServerSideEncryption='AES256'
+                        Body=content.encode('utf-8') if isinstance(content, str) else content
+                        # NOTE: No ServerSideEncryption specified — bucket default
+                        # encryption is applied automatically. Explicitly setting SSE
+                        # is blocked by the SCP.
                     )
                     print(f"Created {file_name} in {bucket_name}")
             
