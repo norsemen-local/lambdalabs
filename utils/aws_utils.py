@@ -153,10 +153,10 @@ class AWSManager:
     def estimate_deployment_cost(self):
         """Provide cost estimates for the lab deployment"""
         cost_info = {
-            't2.micro': {
-                'hourly': 0.0116,
-                'daily': 0.2784,
-                'monthly': 8.64
+            't3.medium': {
+                'hourly': 0.0456,
+                'daily': 1.0944,
+                'monthly': 33.9264
             },
             'data_transfer': {
                 'gb_out': 0.09,
@@ -171,15 +171,15 @@ class AWSManager:
         print("\n" + "="*60)
         print("💰 ESTIMATED AWS COSTS FOR LAB DEPLOYMENT")
         print("="*60)
-        print(f"EC2 t2.micro (per hour): ${cost_info['t2.micro']['hourly']:.4f}")
-        print(f"EC2 t2.micro (per day):  ${cost_info['t2.micro']['daily']:.4f}")
-        print(f"EC2 t2.micro (30 days):  ${cost_info['t2.micro']['monthly']:.2f}")
+        print(f"EC2 t3.medium (per hour): ${cost_info['t3.medium']['hourly']:.4f}")
+        print(f"EC2 t3.medium (per day):  ${cost_info['t3.medium']['daily']:.4f}")
+        print(f"EC2 t3.medium (30 days):  ${cost_info['t3.medium']['monthly']:.2f}")
         print(f"EBS Storage (8GB/month): ${cost_info['ebs_storage']['gb_per_month'] * cost_info['ebs_storage']['estimated_gb']:.2f}")
         print(f"Data Transfer (~1GB):    ${cost_info['data_transfer']['gb_out'] * cost_info['data_transfer']['estimated_gb']:.2f}")
         print("-" * 50)
         
-        total_daily = cost_info['t2.micro']['daily']
-        total_monthly = cost_info['t2.micro']['monthly'] + \
+        total_daily = cost_info['t3.medium']['daily']
+        total_monthly = cost_info['t3.medium']['monthly'] + \
                        (cost_info['ebs_storage']['gb_per_month'] * cost_info['ebs_storage']['estimated_gb']) + \
                        (cost_info['data_transfer']['gb_out'] * cost_info['data_transfer']['estimated_gb'])
                        

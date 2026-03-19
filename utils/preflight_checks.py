@@ -260,12 +260,12 @@ class PreflightChecker:
         """Display cost estimation for deployment"""
         try:
             # Simple cost estimation based on known resources
-            daily_cost = 0.28
+            daily_cost = 1.0944
             monthly_cost = daily_cost * 30
             
             self.info.append(f"Estimated daily cost: ${daily_cost:.2f}")
             self.info.append(f"Estimated monthly cost: ${monthly_cost:.2f}")
-            self.info.append("Resources: EC2 t2.micro + S3 storage + Lambda executions")
+            self.info.append("Resources: EC2 t3.medium + S3 storage + Lambda executions")
             return True
         except Exception as e:
             self.warnings.append(f"Could not estimate costs: {e}")
