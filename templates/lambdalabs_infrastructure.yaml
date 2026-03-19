@@ -211,7 +211,7 @@ Resources:
           Value: "dev-team"
         - Key: Purpose
           Value: "security-testing"
-      InstanceType: t2.micro
+      InstanceType: t3.medium
       KeyName: !Ref DevTeamKeyPair
       ImageId: !Ref AmazonLinuxAMI
       SecurityGroups:
