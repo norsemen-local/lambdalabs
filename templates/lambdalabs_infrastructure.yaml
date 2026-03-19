@@ -352,7 +352,7 @@ Resources:
           Value: "7"
         - Key: UC-OWNER
           Value: "mabutbul"
-      InstanceType: t2.micro
+      InstanceType: t3.medium
       KeyName: !Ref DevTeamKeyPair
       ImageId: !Ref AmazonLinuxAMI
       BlockDeviceMappings:

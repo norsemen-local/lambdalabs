@@ -103,7 +103,7 @@ When planning changes:
 - **SCP restrictions** are the #1 deployment blocker. Always check if a new AWS resource/action might be blocked.
 - **Multi-user deployment** is a goal. Avoid hardcoded values, use `!Sub` with `${AWS::StackName}` for uniqueness.
 - **Python 3.7+ compatibility** is required. Use `Optional[str]` not `str | None`.
-- **Cost target:** ~$0.28/day. Avoid expensive resource types.
+- **Cost target:** ~$1.00/day (t3.medium for Cortex XDR agent support). Avoid expensive resource types.
 
 ---
 
@@ -205,7 +205,7 @@ rich>=13.0.0
 | LabPublicSubnet | Subnet | 10.100.1.0/24 |
 | DevTeamSecurityGroup | Security Group | Ports 8080, 5005, 22 |
 | DevTeamKeyPair | EC2 Key Pair | Auto-generated per deployment |
-| DevTeamEC2Instance | EC2 Instance | t2.micro, gp3 volume, docker-compose |
+| DevTeamEC2Instance | EC2 Instance | t3.medium, gp3 volume, docker-compose |
 | DataBucket | S3 Bucket | KMS encrypted, synthetic financial data |
 | LogsBucket | S3 Bucket | KMS encrypted, synthetic log data |
 | ConfigBucket | S3 Bucket | KMS encrypted, synthetic config/secrets |
